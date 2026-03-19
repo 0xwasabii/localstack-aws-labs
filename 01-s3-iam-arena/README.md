@@ -1,4 +1,4 @@
-# Lab 04 — S3 and IAM Arena
+# S3 and IAM Arena
 
 **Theme:** FinTrust Cloud Environment · **Services:** IAM, S3, STS
 **Type:** Practice arena — no attack narrative, just resources and commands
