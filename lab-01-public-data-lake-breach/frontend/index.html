@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NovaCrest Analytics — Reporting Hub</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+
+      <!-- ── Sidebar ─────────────────────────────────────────── -->
+      <aside class="sidebar">
+        <div class="logo">
+          <span class="logo-mark">◈</span>
+          <span class="logo-text">NovaCrest</span>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-tab="dashboard">
+            <span class="nav-icon">▦</span>Dashboard
+          </button>
+          <button class="nav-item" data-tab="reports">
+            <span class="nav-icon">⊟</span>Reports
+          </button>
+          <button class="nav-item" data-tab="upload">
+            <span class="nav-icon">↑</span>Submit Report
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="user-pill">analyst@novacrest.io</span>
+          <button class="settings-btn" data-tab="settings" title="Connection settings">⚙</button>
+        </div>
+      </aside>
+
+      <!-- ── Main content ─────────────────────────────────────── -->
+      <div class="main">
+
+        <header class="topbar">
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <div class="topbar-meta">
+            <span class="env-tag">us-east-1</span>
+            <span class="env-tag">reports-data-lake</span>
+          </div>
+        </header>
+
+        <!-- Dashboard -->
+        <section class="tab active" id="tab-dashboard">
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="stat-val" id="statCount">—</div>
+              <div class="stat-lbl">Reports in Lake</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val"><span class="badge badge-ok">Operational</span></div>
+              <div class="stat-lbl">Pipeline Status</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">S3 + Lambda</div>
+              <div class="stat-lbl">Backend Stack</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <h2>Recent Reports</h2>
+              <span class="card-sub">Latest objects indexed in the data lake</span>
+            </div>
+            <table class="tbl" id="dashFiles">
+              <thead>
+                <tr><th>Object Key</th><th>Prefix</th></tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="2" class="tbl-empty">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h2>Ingestion Pipeline</h2>
+            <div class="pipeline">
+              <div class="pipe-node">
+                <div class="pipe-icon">↑</div>
+                <div class="pipe-lbl">Ingest<br /><small>uploads/</small></div>
+              </div>
+              <div class="pipe-arrow">›</div>
+              <div class="pipe-node">
+                <div class="pipe-icon">λ</div>
+                <div class="pipe-lbl">Process<br /><small>Lambda</small></div>
+              </div>
+              <div class="pipe-arrow">›</div>
+              <div class="pipe-node">
+                <div class="pipe-icon">⊟</div>
+                <div class="pipe-lbl">Index<br /><small>processed/</small></div>
+              </div>
+              <div class="pipe-arrow">›</div>
+              <div class="pipe-node">
+                <div class="pipe-icon">📊</div>
+                <div class="pipe-lbl">Analyze<br /><small>reports/</small></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reports -->
+        <section class="tab" id="tab-reports">
+          <div class="card">
+            <div class="card-hd">
+              <h2>Data Lake — <code>reports-data-lake</code></h2>
+              <button id="refreshBtn" class="btn-ghost">↻ Refresh</button>
+            </div>
+            <p class="muted">All objects stored in the primary reporting bucket.</p>
+            <table class="tbl" id="reportsTbl">
+              <thead>
+                <tr><th>Object Key</th><th>Prefix</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="3" class="tbl-empty">Click Refresh to load files.</td></tr>
+              </tbody>
+            </table>
+            <pre id="filesOut" class="out hidden"></pre>
+          </div>
+        </section>
+
+        <!-- Upload -->
+        <section class="tab" id="tab-upload">
+          <div class="card">
+            <h2>Submit Report</h2>
+            <p class="muted">Upload a new report to the data lake. Files are automatically processed by the ingestion pipeline.</p>
+            <label for="filename">Filename</label>
+            <input id="filename" type="text" value="ops-summary-q4-2025.txt" />
+            <label for="content">Report Content</label>
+            <textarea id="content" rows="8">Region: US-East
+Quarter: Q4-2025
+Revenue: $4,820,000
+Operating Costs: $2,310,000
+Net Margin: 52.1%
+Headcount: 214</textarea>
+            <button id="uploadBtn">Upload</button>
+            <pre id="uploadOut" class="out"></pre>
+          </div>
+        </section>
+
+        <!-- Settings -->
+        <section class="tab" id="tab-settings">
+          <div class="card">
+            <h2>Connection Settings</h2>
+            <p class="muted">
+              Paste the API Base URL from the Terraform output <code>api_invoke_url</code>.<br />
+              Run <code>tflocal output api_invoke_url</code> inside the <code>infra/</code> directory.
+            </p>
+            <label for="apiBase">API Base URL</label>
+            <input id="apiBase" type="text" placeholder="http://localhost:4566/restapis/…/prod/_user_request_/api" />
+            <button id="saveApi">Save & Connect</button>
+            <pre id="connOut" class="out"></pre>
+          </div>
+        </section>
+
+      </div><!-- /main -->
+    </div><!-- /layout -->
+
+    <script src="app.js"></script>
+  </body>
+</html>
