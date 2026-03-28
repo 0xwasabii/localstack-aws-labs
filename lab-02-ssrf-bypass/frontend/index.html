@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RelayHQ — Integration Testing Platform</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+
+      <!-- ── Sidebar ─────────────────────────────────────────── -->
+      <aside class="sidebar">
+        <div class="logo">
+          <span class="logo-mark">⇄</span>
+          <span class="logo-text">RelayHQ</span>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-tab="dashboard">
+            <span class="nav-icon">▦</span>Dashboard
+          </button>
+          <button class="nav-item" data-tab="relay">
+            <span class="nav-icon">⇌</span>Request Relay
+          </button>
+          <button class="nav-item" data-tab="integrations">
+            <span class="nav-icon">⬡</span>Integrations
+          </button>
+          <button class="nav-item" data-tab="logs">
+            <span class="nav-icon">≡</span>API Logs
+          </button>
+          <div class="nav-sep"></div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="user-pill">dev@nexussystems.io</span>
+          <button class="settings-btn" data-tab="settings" title="Settings">⚙</button>
+        </div>
+      </aside>
+
+      <!-- ── Main content ─────────────────────────────────────── -->
+      <div class="main">
+
+        <header class="topbar">
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <div class="topbar-meta">
+            <span class="env-tag">us-east-1</span>
+            <span class="env-tag prod-tag">Production</span>
+          </div>
+        </header>
+
+        <!-- ── Dashboard ──────────────────────────────────────── -->
+        <section class="tab active" id="tab-dashboard">
+          <div class="stat-row" id="statRow">
+            <div class="stat-card">
+              <div class="stat-val" id="statRelays">—</div>
+              <div class="stat-lbl">Relay Requests Today</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val" id="statIntegrations">—</div>
+              <div class="stat-lbl">Active Integrations</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val"><span class="badge badge-ok">Online</span></div>
+              <div class="stat-lbl">Relay Service</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <h2>Quick Relay</h2>
+              <span class="card-sub">Send a test request instantly</span>
+            </div>
+            <p class="muted">
+              Enter a target URL to send a server-side relay request.
+              The backend will execute the request from the integration runtime and return the response.
+            </p>
+            <div class="quick-form">
+              <input id="quickUrl" type="text" placeholder="https://api.example.com/v1/ping" />
+              <button id="quickRelayBtn">Relay</button>
+            </div>
+            <pre id="quickOut" class="out hidden"></pre>
+          </div>
+
+          <div class="card">
+            <h2>Recent Relay Activity</h2>
+            <table class="tbl">
+              <thead>
+                <tr><th>Target URL</th><th>Method</th><th>Status</th><th>Relayed</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">https://api.stripe.com/v1/webhook_endpoints</td><td>POST</td><td><span class="badge badge-ok">200</span></td><td>1 min ago</td></tr>
+                <tr><td class="mono">https://hooks.slack.com/services/T00/B00/xxx</td><td>POST</td><td><span class="badge badge-ok">200</span></td><td>4 min ago</td></tr>
+                <tr><td class="mono">https://api.sendgrid.com/v3/mail/send</td><td>POST</td><td><span class="badge badge-ok">202</span></td><td>9 min ago</td></tr>
+                <tr><td class="mono">https://api.github.com/repos/nexus/relay/hooks</td><td>GET</td><td><span class="badge badge-warn">timeout</span></td><td>17 min ago</td></tr>
+                <tr><td class="mono">https://events.pagerduty.com/v2/enqueue</td><td>POST</td><td><span class="badge badge-ok">202</span></td><td>31 min ago</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ── Request Relay ───────────────────────────────────── -->
+        <section class="tab" id="tab-relay">
+          <div class="card">
+            <h2>Request Relay</h2>
+            <p class="muted">
+              Configure a server-side HTTP request. RelayHQ forwards the request from the integration
+              runtime, preserving your specified method, headers, and body.
+              Useful for testing webhooks that require specific HTTP methods or custom authentication headers.
+            </p>
+
+            <div class="relay-grid">
+              <div class="relay-row-main">
+                <div class="relay-method-wrap">
+                  <label for="relayMethod">Method</label>
+                  <select id="relayMethod" class="method-select">
+                    <option value="GET">GET</option>
+                    <option value="POST" selected>POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                    <option value="PATCH">PATCH</option>
+                    <option value="HEAD">HEAD</option>
+                  </select>
+                </div>
+                <div class="relay-url-wrap">
+                  <label for="relayUrl">Target URL</label>
+                  <input id="relayUrl" type="text" placeholder="https://api.example.com/endpoint" value="https://httpbin.org/post" />
+                </div>
+              </div>
+            </div>
+
+            <label>Request Headers <span class="field-hint">(optional)</span></label>
+            <div id="headersContainer" class="headers-container">
+              <div class="header-row" data-index="0">
+                <input class="header-key" type="text" placeholder="Header name" />
+                <input class="header-val" type="text" placeholder="Header value" />
+                <button class="remove-header-btn" title="Remove">✕</button>
+              </div>
+            </div>
+            <button id="addHeaderBtn" class="btn-secondary">+ Add Header</button>
+
+            <label for="relayBody">Request Body <span class="field-hint">(for POST / PUT)</span></label>
+            <textarea id="relayBody" rows="4" placeholder='{"event": "test", "data": {}}'></textarea>
+
+            <button id="sendRelayBtn">Send Request</button>
+
+            <div id="relayResponseCard" class="response-card hidden">
+              <div class="response-header">
+                <span class="response-label">Response</span>
+                <span id="responseStatusBadge" class="badge badge-ok"></span>
+              </div>
+              <pre id="relayOutput" class="out"></pre>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>How the Relay Works</h2>
+            <div class="pipeline">
+              <div class="pipe-node">
+                <div class="pipe-icon">⚙</div>
+                <div class="pipe-lbl">Configure<br /><small>URL · Method · Headers</small></div>
+              </div>
+              <div class="pipe-arrow">›</div>
+              <div class="pipe-node">
+                <div class="pipe-icon">λ</div>
+                <div class="pipe-lbl">Lambda Relay<br /><small>Server-side</small></div>
+              </div>
+              <div class="pipe-arrow">›</div>
+              <div class="pipe-node">
+                <div class="pipe-icon">🔗</div>
+                <div class="pipe-lbl">Target Service<br /><small>Any http/https</small></div>
+              </div>
+              <div class="pipe-arrow">›</div>
+              <div class="pipe-node">
+                <div class="pipe-icon">✓</div>
+                <div class="pipe-lbl">Response<br /><small>Status · Body</small></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Integrations ────────────────────────────────────── -->
+        <section class="tab" id="tab-integrations">
+          <div class="card">
+            <div class="card-hd">
+              <h2>Configured Integrations</h2>
+              <span class="card-sub" id="integrationCount">Loading…</span>
+            </div>
+            <p class="muted">
+              Third-party services connected to the relay platform.
+              Each integration defines a default endpoint, method, and authentication profile.
+            </p>
+            <table class="tbl" id="integrationsTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Endpoint</th>
+                  <th>Method</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Last Tested</th>
+                </tr>
+              </thead>
+              <tbody id="integrationsBody">
+                <tr><td colspan="6" class="muted" style="text-align:center;padding:20px;">Loading integrations…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ── API Logs ────────────────────────────────────────── -->
+        <section class="tab" id="tab-logs">
+          <div class="card">
+            <div class="card-hd">
+              <h2>Recent API Log</h2>
+              <span class="card-sub">Last 10 relay transactions</span>
+            </div>
+            <table class="tbl">
+              <thead>
+                <tr><th>Time</th><th>Method</th><th>URL</th><th>Status</th><th>Duration</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>09:41:02</td><td>POST</td><td class="mono">https://api.stripe.com/v1/webhook_endpoints</td><td><span class="badge badge-ok">200</span></td><td>88ms</td></tr>
+                <tr><td>09:38:55</td><td>POST</td><td class="mono">https://hooks.slack.com/services/T00/B00/xxx</td><td><span class="badge badge-ok">200</span></td><td>112ms</td></tr>
+                <tr><td>09:35:11</td><td>POST</td><td class="mono">https://api.sendgrid.com/v3/mail/send</td><td><span class="badge badge-ok">202</span></td><td>95ms</td></tr>
+                <tr><td>09:30:44</td><td>GET</td><td class="mono">https://api.github.com/repos/nexus/relay/hooks</td><td><span class="badge badge-warn">timeout</span></td><td>15001ms</td></tr>
+                <tr><td>09:28:17</td><td>POST</td><td class="mono">https://events.pagerduty.com/v2/enqueue</td><td><span class="badge badge-ok">202</span></td><td>76ms</td></tr>
+                <tr><td>09:22:03</td><td>GET</td><td class="mono">https://nexus.my.salesforce.com/services/data</td><td><span class="badge badge-warn">401</span></td><td>210ms</td></tr>
+                <tr><td>09:15:50</td><td>POST</td><td class="mono">https://api.stripe.com/v1/webhook_endpoints</td><td><span class="badge badge-ok">200</span></td><td>91ms</td></tr>
+                <tr><td>09:10:33</td><td>PUT</td><td class="mono">https://api.sendgrid.com/v3/templates/d-123</td><td><span class="badge badge-ok">200</span></td><td>103ms</td></tr>
+                <tr><td>09:05:12</td><td>POST</td><td class="mono">https://hooks.slack.com/services/T00/B00/xxx</td><td><span class="badge badge-ok">200</span></td><td>99ms</td></tr>
+                <tr><td>08:59:47</td><td>DELETE</td><td class="mono">https://api.github.com/repos/nexus/relay/hooks/9</td><td><span class="badge badge-ok">204</span></td><td>178ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ── Settings ────────────────────────────────────────── -->
+        <section class="tab" id="tab-settings">
+          <div class="card">
+            <h2>API Connection</h2>
+            <p class="muted">
+              Paste the API Base URL from the Terraform output <code>api_base_url</code>.<br />
+              Run <code>tflocal output api_base_url</code> inside the <code>infra/</code> directory.
+            </p>
+            <label for="apiBase">API Base URL</label>
+            <input id="apiBase" type="text"
+              placeholder="http://localhost:4566/restapis/…/prod/_user_request_" />
+            <button id="saveApi">Save &amp; Verify</button>
+            <pre id="connOut" class="out"></pre>
+          </div>
+        </section>
+
+      </div><!-- /main -->
+    </div><!-- /layout -->
+
+    <script src="app.js"></script>
+  </body>
+</html>
