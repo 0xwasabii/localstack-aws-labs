@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SNS/SQS Arena — FinTrust</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header class="app-header">
+    <div class="header-left">
+      <span class="header-brand">FinTrust</span>
+      <span class="header-sep">·</span>
+      <span class="header-title">SNS / SQS Arena</span>
+    </div>
+    <div class="header-right">
+      <span class="live-dot" id="liveDot"></span>
+      <span class="live-label" id="liveLabel">connecting…</span>
+      <span class="last-updated" id="lastUpdated"></span>
+    </div>
+  </header>
+
+  <!-- ── Main layout ────────────────────────────────────────────────────── -->
+  <div class="main-layout">
+
+    <!-- ── Left: Topology panel ─────────────────────────────────────────── -->
+    <aside class="topology-panel">
+      <div class="panel-section-title">Topology</div>
+
+      <div class="topology-group">
+        <div class="topo-group-header">
+          <span class="topo-icon">📢</span>
+          <span class="topo-group-label">Topics</span>
+          <span class="topo-count" id="topicCount">—</span>
+        </div>
+        <div id="topicTree" class="topo-tree">
+          <div class="topo-placeholder">Loading…</div>
+        </div>
+      </div>
+
+      <div class="topology-group">
+        <div class="topo-group-header">
+          <span class="topo-icon">📥</span>
+          <span class="topo-group-label">Queues</span>
+          <span class="topo-count" id="queueCount">—</span>
+        </div>
+        <div id="queueList" class="topo-tree">
+          <div class="topo-placeholder">Loading…</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Right: Message feed ───────────────────────────────────────────── -->
+    <section class="feed-panel">
+      <div class="feed-tabs-bar">
+        <div class="feed-tabs" id="feedTabs">
+          <button class="tab-btn active" data-queue="">All</button>
+        </div>
+        <div class="feed-controls">
+          <button class="btn-icon" id="clearFeedBtn" title="Clear local feed display">✕ Clear</button>
+        </div>
+      </div>
+
+      <div class="feed-messages" id="feedMessages">
+        <div class="feed-empty">No messages yet. Run <code>./data/seed_data.sh</code> to populate.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ── Bottom: Publish panel ─────────────────────────────────────────── -->
+  <div class="publish-panel">
+    <div class="publish-inner">
+
+      <div class="publish-title">Publish / Send</div>
+
+      <div class="publish-row">
+        <!-- Target type selector -->
+        <div class="publish-field publish-field--type">
+          <label class="field-label">Target Type</label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="targetType" value="sns" id="radioSNS" checked />
+              <span>SNS Topic</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="targetType" value="sqs" id="radioSQS" />
+              <span>SQS Queue</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Target selector -->
+        <div class="publish-field publish-field--target">
+          <label class="field-label" id="targetLabel">Topic</label>
+          <select id="targetSelect" class="field-select">
+            <option value="">— loading —</option>
+          </select>
+        </div>
+
+        <!-- Group ID (FIFO) -->
+        <div class="publish-field publish-field--group" id="groupIdField" style="display:none">
+          <label class="field-label">Message Group ID</label>
+          <input type="text" id="groupIdInput" class="field-input" placeholder="e.g. daily-close" />
+        </div>
+      </div>
+
+      <div class="publish-row">
+        <!-- Message textarea -->
+        <div class="publish-field publish-field--message">
+          <label class="field-label">Message Body</label>
+          <textarea id="messageInput" class="field-textarea" rows="3"
+            placeholder='{"event": "my-event", "data": "..."}'></textarea>
+        </div>
+
+        <!-- Attributes builder -->
+        <div class="publish-field publish-field--attrs">
+          <label class="field-label">
+            Message Attributes
+            <button class="btn-add-attr" id="addAttrBtn">+ Add</button>
+          </label>
+          <div id="attrRows" class="attr-rows"></div>
+        </div>
+
+        <!-- Publish button -->
+        <div class="publish-field publish-field--action">
+          <button class="btn-publish" id="publishBtn">Publish</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Toast container ───────────────────────────────────────────────── -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
